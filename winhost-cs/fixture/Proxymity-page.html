@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Proxymity fixture page</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src proxymedia://*; style-src 'unsafe-inline'; script-src 'unsafe-inline'; frame-src about:">
+<style>body{font:15px system-ui,sans-serif;margin:16px;background:#1e1f22;color:#e6e6e6}button{margin:4px 6px 4px 0;padding:6px 10px}
+.row{margin:3px 0}.PASS{color:#6fd36f}.FAIL{color:#ff7b7b}.WAIT{color:#e6c35c}video{width:320px;height:180px;background:#000;display:block;margin:8px 0}pre{white-space:pre-wrap}</style></head>
+<body>
+<h3>Proxymity fixture page (Windows window smoke test)</h3>
+<p>Automatic checks run first. Then press the buttons in order. A screenshot of this page is the report.</p>
+<div id="rows"></div>
+<div>
+ <button id="choose">1. Choose output folder</button>
+ <button id="play">2. Play fixture video</button>
+ <button id="open">3. Open the video in Explorer (should open)</button>
+ <button id="outside">4. Open a file outside the folder (should be refused)</button>
+ <button id="spawn">5. Start a grandchild process</button>
+</div>
+<video id="v" muted controls></video>
+<iframe id="f" src="about:blank" style="display:none"></iframe>
+<pre id="note"></pre>
+<script>
+let TOKEN = null, seq = 0; const pending = {}, rows = {}, results = [], unmatched = [];
+function row(key, label, status, detail) {
+  let r = rows[key]; if (!r) { r = rows[key] = document.createElement('div'); r.className = 'row'; document.getElementById('rows').appendChild(r); }
+  r.innerHTML = ''; const s = document.createElement('b'); s.className = status; s.textContent = status; r.append(s, ' ' + label + (detail ? ' - ' + detail : ''));
+  if (status !== 'WAIT') { results.push(status + ' ' + label + (detail ? ' - ' + detail : '')); }
+}
+function newId() { return 'fx-' + Date.now().toString(36) + (seq++).toString().padStart(4, '0') + 'abcd'; }
+function send(action, payload, id) {
+  id = id || newId();
+  return new Promise(res => { pending[id] = res; window.webkit.messageHandlers.proxy.postMessage({ token: TOKEN, request: { id, action, payload: payload || {} } });
+    setTimeout(() => { if (pending[id]) { delete pending[id]; res(null); } }, 8000); });
+}
+function receiveBridge(r) { const cb = r && pending[r.request_id]; if (cb) { delete pending[r.request_id]; cb(r); } else unmatched.push(r); }
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function auto() {
+  row('origin', 'page origin', 'PASS', location.href);
+  row('state', 'bridge round trip (state)', 'WAIT');
+  const s = await send('state'); s && s.ok ? row('state', 'bridge round trip (state)', 'PASS', 'backend pid ' + s.pid) : row('state', 'bridge round trip (state)', 'FAIL', 'no reply');
+  const before = location.href; try { location.href = 'https://example.com/'; } catch (e) {} await wait(2500);
+  row('nav', 'navigating away is blocked', location.href === before ? 'PASS' : 'FAIL', location.href === before ? '' : 'page moved');
+  row('frame', 'a subframe cannot use the bridge', 'WAIT');
+  const id = newId(); let got = false, sent = false; pending[id] = () => { got = true; };
+  try { document.getElementById('f').contentWindow.chrome.webview.postMessage({ token: TOKEN, request: { id, action: 'state', payload: {} } }); sent = true; } catch (e) {}
+  await wait(2500); delete pending[id];
+  row('frame', 'a subframe cannot use the bridge', got ? 'FAIL' : 'PASS', got ? 'subframe got a reply' : (sent ? 'subframe sent a message, no reply, as required' : 'the subframe has no bridge object (nothing to refuse)'));
+  const n = unmatched.length; window.webkit.messageHandlers.proxy.postMessage({ token: TOKEN, request: { id: 'x', action: 'state', payload: {} } }); await wait(1500);
+  const bad = unmatched.slice(n).find(r => r && r.ok === false); row('id', 'a short request id is refused', bad ? 'PASS' : 'FAIL', bad ? '' : 'no refusal seen');
+  const evil = await send('open_output', { path: 'C:/Windows' }); row('path', 'a path from the page is refused', evil && evil.ok === false ? 'PASS' : 'FAIL');
+  report();
+}
+function report() { send('log_client', { kind: 'fixture', message: results.slice(-12).join(' | ').slice(0, 3000) }); }
+document.getElementById('choose').onclick = async () => { row('choose', 'choose output folder', 'WAIT', 'a folder dialog should be open'); const r = await send('choose_output'); row('choose', 'choose output folder', r && r.ok ? 'PASS' : 'FAIL', r ? (r.error || '') : 'no reply'); report(); };
+document.getElementById('play').onclick = async () => {
+  row('play', 'play fixture video through proxymedia', 'WAIT'); const g = await send('generate');
+  if (!g || !g.ok) { row('play', 'play fixture video through proxymedia', 'FAIL', g ? g.error : 'no reply'); return; }
+  const v = document.getElementById('v'); let seeked = false;
+  v.onloadedmetadata = () => { v.currentTime = 1.5; }; v.onseeked = () => { if (!seeked) { seeked = true; row('range', 'seeking (HTTP range) works', 'PASS', 'at ' + v.currentTime.toFixed(1) + ' s'); report(); } };
+  v.oncanplay = () => { row('play', 'play fixture video through proxymedia', 'PASS', v.videoWidth + 'x' + v.videoHeight + ', ' + v.duration.toFixed(1) + ' s'); report(); };
+  v.onerror = () => { row('play', 'play fixture video through proxymedia', 'FAIL', 'media error ' + (v.error && v.error.code) + ' (4 = source refused or unsupported)'); report(); };
+  v.src = 'proxymedia://' + g.media_id; v.load();
+};
+document.getElementById('open').onclick = async () => { const r = await send('open_output'); row('open', 'host opened the item (look for an Explorer window)', r && r.ok ? 'PASS' : 'FAIL', r ? (r.error || '') : 'no reply'); report(); };
+document.getElementById('outside').onclick = async () => { const r = await send('open_report'); row('outside', 'open outside the folders is refused', r && r.ok === false ? 'PASS' : 'FAIL', r ? (r.error || '') : 'no reply'); report(); };
+document.getElementById('spawn').onclick = async () => { const r = await send('spawn'); const n = document.getElementById('note');
+  n.textContent = r && r.ok ? 'Backend pid ' + r.backend_pid + ', grandchild pid ' + r.grandchild_pid + '. Now end Proxymity.exe in Task Manager (End task) and check both pids are gone.' : 'spawn failed'; };
+function startProduction(token) { TOKEN = token; auto(); }
+</script></body></html>

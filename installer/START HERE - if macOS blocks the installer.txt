@@ -1,0 +1,10 @@
+If macOS blocks Install Proxymity
+
+1. Try to open Install Proxymity once, then dismiss the message.
+2. Open System Settings > Privacy & Security and scroll down to Security.
+3. Click Open Anyway, enter your Mac password if asked, and confirm Open.
+
+On earlier macOS versions, right-click Install Proxymity and choose Open.
+
+Or open Terminal and run (replace <folder> with this folder's path):
+bash "<folder>/install.sh"

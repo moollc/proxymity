@@ -1,0 +1,148 @@
+{
+  "schema_version": 1,
+  "synthetic_example": true,
+  "live": false,
+  "note": "Synthetic proposed schema. NOT LIVE. Not live proof; no real mapping, paths, hashes, offsets or measurements. All null timing units must be resolved before execution.",
+  "config_version": "config.draft.json@schema1",
+  "config_sha256": null,
+  "tools": {
+    "ffmpeg": null,
+    "ffprobe": null,
+    "python": null,
+    "resolve": null
+  },
+  "clips": [
+    {
+      "clip_id": "EXAMPLE-CLIP-4CH-001",
+      "live": false,
+      "media_pool_item_id": "EXAMPLE-MPI-001",
+      "source_path": "/EXAMPLE/CARD_A/EXAMPLE_0001.MXF",
+      "source_stat": {
+        "size": null,
+        "mtime": null,
+        "inode": null
+      },
+      "source_sha256": null,
+      "source_clip_name": "EXAMPLE_0001",
+      "folder": "CARD_A",
+      "immutable_basename": "EXAMPLE_0001",
+      "video": {
+        "rational_fps": "24000/1001",
+        "drop_frame": false,
+        "frame_count": null,
+        "timecode_nominal_fps": 24,
+        "source_start_tc": "01:00:00:00",
+        "duration_rational_seconds": null
+      },
+      "audio_mapping": {
+        "mode": "effective_user_mapping",
+        "original_embedded_channels": 4,
+        "output_count": 4,
+        "output_count_source": "original_embedded_channel_count",
+        "linked_inputs_total": null,
+        "timeline_track_count": null,
+        "source_media_pool_mapping": {
+          "snapshot_status": "unverified",
+          "outputs": [
+            { "output": 1, "input": "boom_input", "path": null, "offset": null, "offset_unit": null, "verified": false },
+            { "output": 2, "input": "lav_input", "path": null, "offset": null, "offset_unit": null, "verified": false },
+            { "output": 3, "input": "embedded3", "path": null, "offset": null, "offset_unit": null, "verified": false },
+            { "output": 4, "input": "embedded4", "path": null, "offset": null, "offset_unit": null, "verified": false }
+          ]
+        },
+        "selected_timeline_override": {
+          "snapshot_status": "unverified",
+          "outputs": null
+        },
+        "contradictory_maps": "none_recorded_unverified",
+        "variant_decision": null,
+        "automap_profile": null,
+        "remap_policy": {
+          "outputs_1_2": "explicit_user_remap",
+          "outputs_3_4": "preserved_original_mapping"
+        }
+      },
+      "sync": {
+        "source_channels": 4,
+        "external_bwf": {
+          "sample_basis_hz": null,
+          "offset": null,
+          "offset_unit": null,
+          "verified": false
+        },
+        "coverage": "unverified",
+        "fallback": "synchronized_camera_audio",
+        "interval_sample_rate_hz": null
+      },
+      "track_layout": [
+        { "output": 1, "semantic": "boom", "source": "boom_input", "source_channel": null },
+        { "output": 2, "semantic": "lav", "source": "lav_input", "source_channel": null },
+        { "output": 3, "semantic": "original_embedded_3", "source": "embedded3", "source_channel": 3 },
+        { "output": 4, "semantic": "original_embedded_4", "source": "embedded4", "source_channel": 4 }
+      ],
+      "mic_interval_plan": [],
+      "mic_interval_plan_note": "Not used in effective_user_mapping mode. Only an explicitly requested review mix may use intervals.",
+      "stages": {
+        "plan": {
+          "status": "planned"
+        },
+        "encode": {
+          "status": "pending",
+          "elapsed_s": null,
+          "cpu_s": null,
+          "disk_bytes": null
+        },
+        "qa": {
+          "status": "pending"
+        },
+        "publish": {
+          "status": "pending"
+        },
+        "link": {
+          "status": "unverified"
+        }
+      },
+      "output": {
+        "partial_path": null,
+        "final_path": null,
+        "size_bytes": null,
+        "actual_bitrate_kbps": null,
+        "sha256": null
+      },
+      "proxy": {
+        "prior_path": null,
+        "link_status": "unverified",
+        "readback_identity": null,
+        "prior_path_verified": false,
+        "new_path_owned_by_run": false,
+        "rollback_status": "not_needed"
+      },
+      "input_fingerprint_sha256": null
+    }
+  ],
+  "process": {
+    "tokens": {
+      "input": null,
+      "output": null
+    },
+    "provider": null,
+    "rate_meters": {
+      "freshness": null,
+      "allowance_before": null,
+      "allowance_after": null
+    },
+    "list_cost_usd": null,
+    "actual_cost_usd": null
+  },
+  "global_stats": {
+    "clips_total": 1,
+    "published": 0,
+    "failed": 0,
+    "elapsed_s": null
+  },
+  "project": {
+    "unique_id": null,
+    "name": null,
+    "identity_verified": false
+  }
+}

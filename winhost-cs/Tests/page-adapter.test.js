@@ -1,0 +1,17 @@
+'use strict';
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const path=require('path'),root=path.resolve(__dirname,'../..');
+const adapter=fs.readFileSync(path.join(__dirname,'../Host/page-adapter.js'),'utf8');
+const page=fs.readFileSync(path.join(root,'native/Proxymity-page.html'),'utf8');
+const send=page.match(/function send\(action,payload,token=secret\)\{[^\n]+/)[0];
+let sent,receive,reply;
+const win={crypto:{randomUUID:()=> 'request-123'},chrome:{webview:{postMessage:x=>{sent=x},addEventListener:(type,fn)=>{assert.equal(type,'message');receive=fn}}}};
+win.top=win;win.receiveBridge=x=>{reply=x};
+const ctx=vm.createContext({window:win,crypto:win.crypto,secret:'session-token'});
+vm.runInContext(adapter,ctx);vm.runInContext(page.match(/function newRequestId\(\)\{[^\n]+/)[0],ctx);vm.runInContext(send,ctx);
+const id=vm.runInContext("send('log_client',{kind:'error',message:' TypeError: x is undefined',where:' page.html:12'})",ctx);
+assert.equal(id,'request-123');assert.equal(JSON.stringify(sent),JSON.stringify({token:'session-token',request:{action:'log_client',payload:{kind:'error',message:' TypeError: x is undefined',where:' page.html:12'},id}}));
+receive({data:{ok:true,state:{logged:true},request_id:id}});assert.equal(reply.request_id,id);assert.equal(reply.state.logged,true);
+const sub={top:{},chrome:{webview:{postMessage(){throw Error('subframe connected')},addEventListener(){throw Error('subframe connected')}}}};
+vm.runInNewContext(adapter,{window:sub});assert.equal(sub.webkit,undefined);
+console.log('PASS page adapter: actual send function, request and reply, subframe injection');

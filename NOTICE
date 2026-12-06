@@ -1,0 +1,41 @@
+Proxymity and the Resolve editorial suite (resolve-tool)
+Copyright 2026 moollc (Moo)
+
+This product includes code based in part on dvr by M Hadi. See CREDITS.md and
+LICENSES.txt for provenance and the complete MIT licence. No MCP server ships.
+
+This product includes software derived from the work of others. Full provenance,
+tags (CRED-1 to CRED-6) and licence texts: CREDITS.md and THIRD_PARTY/.
+
+1. Derivative work, Apache License 2.0 (development source only)
+   proxymity/editorial/resolve_music_cut.py is a modified derivative of
+   engines/music_cut.py and engines/beat_grid.py in unofficial-davinci-mcp.
+   It is tracked in this repository for development but is excluded from release
+   packages; see MUSIC-CUT-PROVENANCE.md and the release builders' exclude lists.
+   The upstream NOTICE follows verbatim, as Apache-2.0 section 4(d) requires:
+
+   ----
+   Wasserman's Unofficial DaVinci MCP - agent control for DaVinci Resolve
+   Copyright 2026 Sam Wasserman
+   https://wassermanproductions.com / https://wasserman.ai
+
+   This product was created by Sam Wasserman. If you use, fork, or
+   redistribute this software or derivative works, you must retain this
+   NOTICE file and credit "Sam Wasserman (wassermanproductions.com)" in
+   your documentation and any about/credits surface, per Section 4(d) of
+   the Apache License 2.0.
+   ----
+
+   Changes we made are listed in the header of resolve_music_cut.py.
+
+2. Partly ported code, MIT License
+   resolve_linter.py and resolve_diff.py were ported with concepts from dvr
+   (github.com/mhadifilms/dvr, Copyright (c) 2026 M Hadi). Measured identical
+   lines against upstream: about 14% (linter) and 6% (diff). The MIT licence and
+   copyright notice are kept in THIRD_PARTY/dvr/.
+
+3. Ideas only, no code adopted
+   - davinci-resolve-mcp (MIT, Copyright (c) 2025-2026 DaVinci Resolve MCP
+     Contributors and Bradford Operations LLC): editorial lessons, see CREDITS.md.
+   - framewright (MIT, Copyright (c) 2026 Nishanth S): reviewed only.
+   Their licence texts are kept in THIRD_PARTY/ as a courtesy.

@@ -1,0 +1,16 @@
+# Proxymity lint rules (run: tools/lint.sh). Kept small on purpose: real mistakes, not style.
+#  F   pyflakes: undefined names, unused imports/variables, redefinitions
+#  E9  syntax errors
+#  B   bugbear: likely bugs (loop-variable closures, blind excepts in tests, ...)
+line-length = 200
+target-version = "py39"
+extend-exclude = ["runs", "resources"]
+
+[lint]
+select = ["F", "E9", "B"]
+ignore = [
+  "B904",  # raise ... from err: the project raises StageError(...) from short messages on purpose
+  "B007",  # unused loop variable: fine in this code base
+  "B008",  # function call in argument defaults
+  "B905",  # zip() without strict=: Python 3.9 target
+]

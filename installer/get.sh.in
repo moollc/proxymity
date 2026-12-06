@@ -1,0 +1,66 @@
+#!/bin/bash
+# Proxymity curl installer. Run: curl -fsSL https://proxymity.moo.llc/get.sh | bash
+set -euo pipefail
+
+VERSION="@VERSION@"
+EXPECTED_SHA256="@SHA256@"
+BASE_URL="${PROXYMITY_BASE_URL:-https://proxymity.moo.llc}"
+INSTALL_ARGS="${PROXYMITY_INSTALL_ARGS:-}"
+
+say() {
+  printf 'Proxymity: %s\n' "$*" >&2
+}
+
+fail() {
+  say "$*"
+  exit 1
+}
+
+ZIP_NAME="Proxymity-${VERSION}-macOS.zip"
+BASE_URL="${BASE_URL%/}"
+DOWNLOAD_URL="${BASE_URL}/download/${ZIP_NAME}"
+
+WORKDIR="$(mktemp -d 2>/dev/null || mktemp -d -t proxymity-get)"
+cleanup() {
+  if [[ -n "${WORKDIR:-}" && -d "$WORKDIR" ]]; then
+    rm -rf "$WORKDIR"
+  fi
+}
+trap cleanup EXIT
+
+ZIP_PATH="${WORKDIR}/${ZIP_NAME}"
+say "Downloading ${ZIP_NAME}..."
+if ! curl -fsSL -o "$ZIP_PATH" "$DOWNLOAD_URL"; then
+  fail "Could not download ${DOWNLOAD_URL}"
+fi
+
+ACTUAL_SHA256="$(shasum -a 256 "$ZIP_PATH" | awk '{print $1}')"
+if [[ "$ACTUAL_SHA256" != "$EXPECTED_SHA256" ]]; then
+  fail "Download checksum (SHA-256) does not match. Expected ${EXPECTED_SHA256}, got ${ACTUAL_SHA256}."
+fi
+say "Download checksum verified (SHA-256)."
+
+EXTRACT_DIR="${WORKDIR}/unpacked"
+mkdir -p "$EXTRACT_DIR"
+if ! ditto -x -k "$ZIP_PATH" "$EXTRACT_DIR"; then
+  fail "Could not unzip the download."
+fi
+
+PKG_NAME="Proxymity-${VERSION}"
+PKG_DIR="${EXTRACT_DIR}/${PKG_NAME}"
+if [[ ! -d "$PKG_DIR" ]]; then
+  fail "The download did not contain the expected folder: ${PKG_NAME}"
+fi
+if [[ ! -f "$PKG_DIR/install.sh" ]]; then
+  fail "install.sh is missing from the download."
+fi
+
+say "Running the installer..."
+(
+  cd "$PKG_DIR"
+  if [[ -n "$INSTALL_ARGS" ]]; then
+    bash install.sh $INSTALL_ARGS
+  else
+    bash install.sh
+  fi
+)

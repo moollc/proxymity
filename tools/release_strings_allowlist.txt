@@ -1,0 +1,3 @@
+# path or path:line_hint # reason (required after #)
+
+RS-OLD-NAME:NAMING.md:Never reintroduce # NAMING.md documents forbidden legacy names for contributors

@@ -1,0 +1,49 @@
+# Proxymity for Windows. In PowerShell:  irm https://proxymity.moo.llc/get.ps1 | iex
+# Downloads the Windows zip, checks its SHA-256 against the value below, unpacks it to a temp folder and runs Install Proxymity.bat.
+# Every failure STOPS with an error (so `$?` is false and $LASTEXITCODE is non-zero) and says what happened. It never calls exit.
+# The temp folder is kept, renamed "-done", and its path is printed; delete it yourself when you like.
+$Version = '@VERSION@'
+$ExpectedSha256 = '@SHA256@'
+$ZipName = '@ZIPNAME@'
+$ZipUrl = if ($env:PROXYMITY_ZIP_URL) { $env:PROXYMITY_ZIP_URL } else { '@ZIPURLBASE@' + $ZipName }
+function Say($Text) { Write-Host "Proxymity: $Text" }
+function Get-Proxymity {
+    $ErrorActionPreference = 'Stop'
+    $ProgressPreference = 'SilentlyContinue'
+    [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+    $OldNoPause = $env:PROXYMITY_NO_PAUSE
+    $Work = Join-Path ([IO.Path]::GetTempPath()) ('proxymity-get-' + [guid]::NewGuid().ToString('N').Substring(0, 8))
+    $Code = 1
+    try {
+        New-Item -ItemType Directory -Path $Work | Out-Null
+        Say "Working folder (kept when done): $Work"
+        $Zip = Join-Path $Work $ZipName
+        Say "Downloading $ZipName (large file, a minute or two) ..."
+        try { Invoke-WebRequest -Uri $ZipUrl -OutFile $Zip -UseBasicParsing } catch { throw "Could not download $ZipUrl ($($_.Exception.Message))" }
+        $Actual = (Get-FileHash -Algorithm SHA256 -Path $Zip).Hash.ToLower()
+        if ($Actual -ne $ExpectedSha256) { throw "Checksum (SHA-256) does not match. Expected $ExpectedSha256, got $Actual. Nothing was installed." }
+        Say 'Download checksum verified (SHA-256).'
+        try { Expand-Archive -Path $Zip -DestinationPath (Join-Path $Work 'unpacked') } catch { throw "Could not unpack the download ($($_.Exception.Message))" }
+        $Pkg = Join-Path $Work "unpacked\Proxymity-$Version"
+        $Bat = Join-Path $Pkg 'Install Proxymity.bat'
+        if (-not (Test-Path $Bat)) { throw 'The download did not contain Install Proxymity.bat.' }
+        Say 'Running the installer ...'
+        $env:PROXYMITY_NO_PAUSE = '1'
+        $Run = Start-Process -FilePath $Bat -WorkingDirectory $Pkg -Wait -NoNewWindow -PassThru
+        $Run.WaitForExit()
+        $Code = [int]$Run.ExitCode
+        if ($Code -ne 0) { throw "The installer stopped with exit code $Code. Nothing more was done; see its messages above." }
+        $Code = 0
+    } catch {
+        $global:LASTEXITCODE = if ($Code -ne 0) { $Code } else { 1 }
+        throw "Proxymity install failed: $($_.Exception.Message)"
+    } finally {
+        $env:PROXYMITY_NO_PAUSE = $OldNoPause
+        if (Test-Path $Work) {
+            try { Rename-Item -Path $Work -NewName ((Split-Path $Work -Leaf) + '-done') -ErrorAction Stop; $Work = $Work + '-done' } catch { }
+            Say "Downloaded and unpacked files are in $Work"
+        }
+    }
+    $global:LASTEXITCODE = 0
+}
+Get-Proxymity

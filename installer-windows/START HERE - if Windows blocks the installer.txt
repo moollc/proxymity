@@ -1,0 +1,7 @@
+If Windows blocks Install Proxymity
+
+This installer is not signed. A browser download may show SmartScreen.
+1. Select More info.
+2. Select Run anyway.
+
+The installed Proxymity window is also unsigned and Windows may warn again.

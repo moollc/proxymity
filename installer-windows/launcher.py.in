@@ -1,0 +1,95 @@
+"""Start Proxymity from DaVinci Resolve: Workspace > Scripts > Proxymity. (Windows launcher; written by the installer.)
+
+Placeholder contract: the Windows window is app/native/Proxymity.exe. Without it this script says so and exits with an error; it never
+starts a different window. A failure is written to the log AND shown in a Windows message box that names the log (nothing else tells the
+person anything when the script is started from Resolve's menu). Standard library only, so it runs in whatever Python Resolve uses."""
+import os
+import subprocess
+import sys
+
+PREFIX = "@PREFIX@"
+APP = "@APP@"
+PYTHON = "@PYTHON@"
+DATA = "@DATA@"
+MODULES = "@MODULES@"
+FFDIR = "@FFDIR@"
+
+HOST = os.path.join(APP, "native", "Proxymity.exe")
+BACKEND = os.path.join(APP, "native", "backend_prod.py")
+PAGE = os.path.join(APP, "native", "Proxymity-page.html")
+LOG_PATH = os.path.join(DATA, "launcher.log")
+NO_WINDOW_TEXT = "The Windows window is not included in this build"
+DETACHED_PROCESS = 0x00000008
+CREATE_NEW_PROCESS_GROUP = 0x00000200
+
+
+def write_log(text):
+    os.makedirs(DATA, exist_ok=True)
+    with open(LOG_PATH, "a", encoding="utf-8") as handle:
+        handle.write(text)
+        if not text.endswith("\n"):
+            handle.write("\n")
+
+
+def show_message(text):
+    """A Windows message box with `text`. Never raises; does nothing off Windows or when PROXYMITY_NO_DIALOG is set (tests, scripts)."""
+    if os.name != "nt" or os.environ.get("PROXYMITY_NO_DIALOG"):
+        return False
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(None, text, "Proxymity", 0x10)
+        return True
+    except Exception:
+        return False
+
+
+def fail(text):
+    sys.stderr.write(text + "\n")
+    try:
+        write_log(text)
+    except OSError:
+        pass
+    show_message(text + "\n\nDetails are in the log:\n" + LOG_PATH)
+    return 1
+
+
+def main():
+    if not os.path.isfile(HOST):
+        return fail(NO_WINDOW_TEXT + " (expected " + HOST + ").")
+    env = os.environ.copy()
+    previous = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = MODULES + os.pathsep + previous if previous else MODULES
+    env["PROXYMITY_RESOLVE_MODULES"] = MODULES
+    # the proof caches live in the data folder, which an upgrade keeps (the app folder is moved aside on every install)
+    env["PROXYMITY_EVIDENCE_CACHE"] = env.get("PROXYMITY_EVIDENCE_CACHE") or os.path.join(DATA, "cache", "evidence-v1")
+    env["PROXYMITY_HWCACHE"] = env.get("PROXYMITY_HWCACHE") or os.path.join(DATA, "cache", "hwdecode-cache.json")
+    env["PYTHONUTF8"] = "1"
+    env["PYTHONIOENCODING"] = "utf-8"
+    if FFDIR:
+        path = env.get("PATH", "")
+        env["PATH"] = FFDIR + os.pathsep + path if path else FFDIR
+    try:
+        os.makedirs(DATA, exist_ok=True)
+        log_handle = open(LOG_PATH, "a", encoding="utf-8")
+    except OSError as exc:
+        text = "Proxymity could not open its log (%s): %s" % (LOG_PATH, exc)
+        sys.stderr.write(text + "\n")
+        show_message(text)
+        return 1
+    try:
+        flags = (DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP) if os.name == "nt" else 0
+        kwargs = {"creationflags": flags} if flags else {"start_new_session": True}
+        subprocess.Popen([HOST, PYTHON, BACKEND, PAGE, DATA], env=env, cwd=PREFIX, stdout=log_handle,
+                         stderr=log_handle, stdin=subprocess.DEVNULL, **kwargs)
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        text = "Proxymity could not start: %s" % exc
+        log_handle.write(text + "\n")
+        log_handle.close()
+        show_message(text + "\n\nDetails are in the log:\n" + LOG_PATH)
+        return 1
+    log_handle.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

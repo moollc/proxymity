@@ -1,0 +1,4 @@
+#!/bin/bash
+APP=$(cd "$(dirname "$0")/../.." && pwd)
+xattr -dr com.apple.quarantine "$APP" >/dev/null 2>&1 || true
+open -a Terminal "$APP/Contents/Resources/Install Proxymity.command"

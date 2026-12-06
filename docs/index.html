@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Proxymity</title>
+  <meta name="description" content="Proxy builder for DaVinci Resolve Studio. Version 0.9.3 beta: macOS, and a first Windows beta.">
+  <style>
+    :root {
+      --bg: #0c0c10;
+      --surface: #14141a;
+      --surface-2: #1c1c24;
+      --border: #3a3d48;
+      --text: #ffffff;
+      --body: #f0f1f4;
+      --accent: #b83218;
+      --accent-hover: #a02d16;
+      --radius: 12px;
+      --max: 1080px;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 17px;
+      line-height: 1.55;
+      color: var(--body);
+      background: var(--bg);
+      overflow-x: hidden;
+    }
+    a { color: #ffffff; text-decoration: underline; text-underline-offset: 2px; }
+    a:hover { color: #ffd4c8; }
+    img { max-width: 100%; height: auto; display: block; }
+    .wrap { width: min(100% - 2rem, var(--max)); margin-inline: auto; }
+    header.site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(12, 12, 16, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 1rem 0;
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 1rem;
+      text-decoration: none;
+      padding: 0.75rem 1rem;
+    }
+    .brand:hover { color: var(--text); text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 6px; }
+    nav.links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.1rem;
+      font-size: 0.95rem;
+      padding: 0.75rem 1rem;
+    }
+    nav.links a { color: var(--body); text-decoration: none; }
+    nav.links a:hover { color: var(--text); text-decoration: underline; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.85rem 1.75rem;
+      margin: 0.35rem;
+      background: var(--accent);
+      color: #ffffff !important;
+      font-weight: 650;
+      font-size: 0.95rem;
+      border-radius: 8px;
+      border: none;
+      text-decoration: none !important;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+    .btn:hover { background: var(--accent-hover); }
+    .moo-home {
+      color: var(--text);
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1;
+      text-decoration: none;
+      padding: 0.6rem 1rem;
+    }
+    .moo-home:hover { color: var(--text); opacity: 0.75; text-decoration: none; }
+    .moo-home:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+    .dl-buttons { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+    .dl-buttons .btn { margin: 0; }
+    .btn-platform { gap: 0.55rem; }
+    .plat-icon { flex: 0 0 auto; }
+    .btn-disabled {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #b9bcc6 !important;
+      cursor: not-allowed;
+    }
+    .dl-label {
+      font-size: 0.9rem;
+      font-weight: 550;
+      margin: 0;
+      padding: 0 0.15rem;
+      line-height: 1.3;
+      align-self: end;
+      color: var(--body);
+    }
+    .dl-file { margin: 0.5rem 0 0; font-size: 0.95rem; }
+    #windows .copy-window { margin: 0 0 1.25rem; }
+    .beta-badge { display: inline-block; background: #2d2d38; color: #ffffff; padding: 0.1em 0.55em; margin-right: 0.45rem; border-radius: 6px; font-size: 0.8em; font-weight: 600; letter-spacing: 0.02em; vertical-align: 0.1em; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text) !important;
+    }
+    section { padding: 3.5rem 1.25rem; }
+    section:nth-child(even) { background: var(--surface); }
+    h1 { font-size: clamp(1.75rem, 4vw, 2.5rem); line-height: 1.2; margin: 0 0 1rem; font-weight: 700; color: var(--text); }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); margin: 0 0 1.25rem; font-weight: 650; color: var(--text); }
+    h3 { font-size: 1.05rem; margin: 0 0 0.65rem; font-weight: 600; color: var(--text); }
+    p { margin: 0 0 1rem; }
+    .hero { padding-top: 2.5rem; padding-bottom: 3rem; }
+    .hero-panel {
+      padding-inline: 0.625rem;
+    }
+    @media (min-width: 768px) {
+      .hero-panel { padding-inline: 1.25rem; }
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      margin-bottom: 1rem;
+    }
+    .hero-top img {
+      width: 96px;
+      height: 96px;
+      border-radius: 18px;
+      flex: 0 0 auto;
+    }
+    .hero-top h1 {
+      flex: 1;
+      margin: 0;
+      min-width: 0;
+    }
+    .hero-body {
+      width: 100%;
+      box-sizing: border-box;
+    }
+    @media (min-width: 521px) {
+      .hero-body {
+        padding-left: calc(96px + 1.25rem);
+      }
+    }
+    .hero-lead { font-size: 1.15rem; margin: 0 0 0.75rem; max-width: none; }
+    .hero-meta { font-size: 0.95rem; margin: 0; color: var(--body); opacity: 0.92; }
+    .hero-actions {
+      --hero-cta-height: 3.125rem;
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-rows: auto auto;
+      column-gap: 1rem;
+      row-gap: 0.4rem;
+      margin-top: 1.5rem;
+      align-items: stretch;
+    }
+    .hero-actions > .dl-label { grid-column: 1; grid-row: 1; }
+    .hero-actions > .dl-buttons {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: stretch;
+      flex-wrap: nowrap;
+    }
+    .hero-actions .dl-buttons .btn {
+      box-sizing: border-box;
+      min-height: var(--hero-cta-height);
+      padding: 0.75rem 1.2rem;
+      font-size: 0.9rem;
+    }
+    .hero-actions .copy-window-label {
+      grid-column: 2;
+      grid-row: 1;
+      font-size: 0.9rem;
+      font-weight: 550;
+      margin: 0;
+      padding: 0 0.15rem 0;
+      line-height: 1.3;
+      align-self: end;
+      color: var(--body);
+    }
+    .hero-actions .copy-window {
+      grid-column: 2;
+      grid-row: 2;
+      display: flex;
+      align-items: center;
+      background: #09090c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-width: 0;
+      min-height: var(--hero-cta-height);
+      box-sizing: border-box;
+    }
+    @media (max-width: 1100px) {
+      .hero-actions {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto auto auto auto;
+        row-gap: 0.65rem;
+      }
+      .hero-actions > .dl-label { grid-column: 1; grid-row: 1; }
+      .hero-actions > .dl-buttons {
+        grid-column: 1;
+        grid-row: 2;
+        justify-self: stretch;
+      }
+      .hero-actions .copy-window-label {
+        grid-column: 1;
+        grid-row: 3;
+        margin-top: 0.5rem;
+      }
+      .hero-actions .copy-window {
+        grid-column: 1;
+        grid-row: 4;
+      }
+    }
+    .copy-window {
+      display: flex;
+      align-items: center;
+      background: #09090c;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      max-width: 100%;
+    }
+    .copy-window pre.code {
+      flex: 1;
+      min-width: 0;
+      margin: 0;
+      padding: 0.75rem 1rem;
+      font-size: clamp(0.72rem, 2.2vw, 0.86rem);
+      line-height: 1.35;
+    }
+    .btn-copy {
+      flex: 0 0 auto;
+      align-self: stretch;
+      display: inline-flex;
+      align-items: center;
+      padding: 0.75rem 1.15rem;
+      margin: 0;
+      border: none;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .btn-copy:hover { background: var(--border); }
+    .btn-copy:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+    }
+    .hero-shot { margin: 2rem 0 0; padding: 0; }
+    .hero-shot img { display: block; width: 100%; height: auto; border-radius: 6px; }
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+    }
+    .card p { margin: 0; font-size: 0.98rem; }
+    .screen-pair { display: grid; gap: 2rem; }
+    @media (min-width: 768px) {
+      .screen-pair { grid-template-columns: 1fr 1fr; }
+    }
+    figure {
+      margin: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      padding: 1.5rem;
+    }
+    figure img { width: 100%; border-radius: 8px; }
+    .screen-pair figure img { aspect-ratio: 3 / 2; object-fit: cover; }
+    figcaption { padding: 1.25rem 0.75rem 0.75rem; font-size: 0.95rem; }
+    ul.req-list, ol.req-list { margin: 0; padding-left: 1.5rem; padding-right: 0.75rem; }
+    ul.req-list li, ol.req-list li { margin-bottom: 0.85rem; }
+    code {
+      color: #ffffff;
+      background: #2d2d38;
+      padding: 0.45em 0.75em;
+      border-radius: 6px;
+      font-size: 0.92em;
+    }
+    .code-block {
+      background: #09090c;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      margin: 0 0 1.25rem;
+    }
+    pre.code {
+      margin: 0;
+      padding: 0.75rem 1rem;
+      overflow-x: auto;
+      font-size: clamp(0.78rem, 3.5vw, 0.9rem);
+      line-height: 1.45;
+      color: #ffffff;
+      background: transparent;
+      border: none;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      max-width: 100%;
+    }
+    .limits-list { padding-left: 1.5rem; padding-right: 0.75rem; }
+    .limits-list li { margin-bottom: 0.85rem; }
+    details {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem 2rem;
+      margin-bottom: 0.85rem;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+      font-size: 1rem;
+      padding: 0.75rem 1rem;
+    }
+    details p { margin: 0; padding: 0.75rem 1rem 0.5rem; font-size: 0.98rem; }
+    footer.site-footer {
+      padding: 2.75rem 0 3.25rem;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      font-size: 0.95rem;
+    }
+    footer.site-footer p { padding: 1rem 1.5rem; margin: 0; }
+    @media (max-width: 900px) {
+      .nav-inner { justify-content: space-between; }
+      .brand { order: 1; }
+      .moo-home { order: 2; }
+      nav.links { order: 3; width: 100%; justify-content: center; padding-top: 0; }
+    }
+    @media (max-width: 520px) {
+      .btn { white-space: normal; }
+      .dl-buttons { flex-direction: column; }
+      .hero-actions .dl-buttons .btn, #download .dl-buttons .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <img src="assets/proxymity-icon.svg" alt="Proxymity logo" width="32" height="32">
+        Proxymity
+      </a>
+      <nav class="links" aria-label="Sections">
+        <a href="#features">Features</a>
+        <a href="#screens">Screens</a>
+        <a href="#requirements">Requirements</a>
+        <a href="#install">Install</a>
+        <a href="#limits">Limits</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://resolving-door.moo.llc">Resolving Door</a>
+      </nav>
+      <a class="moo-home" href="https://moo.llc" aria-label="moo.llc home">moo</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="top" class="hero">
+      <div class="wrap">
+        <div class="hero-panel">
+          <div class="hero-top">
+            <img src="assets/proxymity-512.png" alt="Proxymity application icon" width="512" height="512">
+            <h1>Build verified editing proxies inside DaVinci Resolve Studio.</h1>
+          </div>
+          <div class="hero-body">
+            <p class="hero-lead">Select Media Pool clips, review audio routing, choose output folder and profile, and generate locally from Workspace &gt; Scripts &gt; Proxymity.</p>
+            <p class="hero-lead">New: live Console drawer. Import or make burn-in presets, or turn them off. Windows and Intel Mac fixes.</p>
+            <p class="hero-meta"><span class="beta-badge">Beta</span>Version 0.9.3 beta · macOS 12 or later · Apple Silicon tested · Windows 10 or 11 (beta, not yet tested on a physical PC by the author) · DaVinci Resolve Studio 21 or higher</p>
+            <div class="hero-actions">
+              <div class="dl-buttons" role="group" aria-label="Install Proxymity">
+                <a class="btn btn-platform" href="#install">Install from source</a>
+                <a class="btn btn-platform" href="#windows">Windows beta</a>
+              </div>
+            </div>
+          </div>
+          <figure class="hero-shot">
+            <img src="assets/proxymity-window.png" alt="Proxymity main window in DaVinci Resolve with clip selection, audio routing and profile controls" width="2084" height="1486">
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <h2>Features</h2>
+        <div class="card-grid">
+          <article class="card">
+            <h3>Inside Resolve</h3>
+            <p>Works in DaVinci Resolve Studio 21 or higher from Workspace &gt; Scripts &gt; Proxymity.</p>
+          </article>
+          <article class="card">
+            <h3>Profiles and settings</h3>
+            <p>Named profiles and saved settings; quarter, half, and full size; filename and timecode burn-ins.</p>
+          </article>
+          <article class="card">
+            <h3>Progress and QA</h3>
+            <p>Progress and ETA, cancel, resume, retry, QA reports and logs.</p>
+          </article>
+          <article class="card">
+            <h3>Audio</h3>
+            <p>Keeps the original embedded audio channel count while baking boom, lav, and camera mapping into separate PCM channels.</p>
+          </article>
+          <article class="card">
+            <h3>Picture</h3>
+            <p>Outputs keep exact source frame rate and timecode, H.264 all-I with no B-frames.</p>
+          </article>
+          <article class="card">
+            <h3>Frame rates</h3>
+            <p>23.976, 24, 25, 29.97, 30, 50, 59.94 and 60 fps, with drop-frame timecode kept where it applies.</p>
+          </article>
+          <article class="card">
+            <h3>Data Burn-In</h3>
+            <p>Burn-in styles (classic strip, dailies, minimal, Resolve look) and a choice of fields: source name, timecode, frame number, frame rate, resolution, and custom text. After each encode, a check reads the burned text at three sample frames.</p>
+          </article>
+          <article class="card">
+            <h3>ProRes on Mac</h3>
+            <p>Optional Apple ProRes encoder on a Mac that has it.</p>
+          </article>
+          <article class="card">
+            <h3>Make reel</h3>
+            <p>Join ticked clips into one dailies file with chapters, CSV and EDL.</p>
+          </article>
+          <article class="card">
+            <h3>Auto-link</h3>
+            <p>Optional auto-link of proxies in Resolve (opt-in, off by default).</p>
+          </article>
+          <article class="card">
+            <h3>RED R3D</h3>
+            <p>RED R3D decode through REDline that you install yourself; Proxymity does not redistribute REDline.</p>
+          </article>
+          <article class="card">
+            <h3>Saved lists</h3>
+            <p>Saved lists for repeatable clip sets and batch workflows.</p>
+          </article>
+          <article class="card">
+            <h3>Local encoding</h3>
+            <p>Runs locally with no per-frame model calls.</p>
+          </article>
+          <article class="card">
+            <h3>Editorial tools</h3>
+            <p>Editorial command-line tools: index, search, stringout, view, audio, lint, diff, music-cut.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="screens">
+      <div class="wrap">
+        <h2>Screens</h2>
+        <div class="screen-pair">
+          <figure>
+            <img src="assets/proxymity-routing.png" alt="Close-up of the Proxymity audio routing panel with output channels 1 and 2 assigned to Cam 1 and Cam 2" width="960" height="620">
+            <figcaption>Audio routing close-up: each output channel gets a source, with a waveform to check it.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/proxymity-lists.png" alt="Proxymity Saved lists dialog" width="1920" height="1284">
+            <figcaption>Saved lists dialog for named clip sets.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="requirements">
+      <div class="wrap">
+        <h2>Requirements</h2>
+        <ul class="req-list">
+          <li>DaVinci Resolve <strong>Studio</strong> 21 or higher. The free version of DaVinci Resolve is not supported: Proxymity needs the external scripting that only Studio has.</li>
+          <li>A Mac with macOS 12 or later. The app is a universal build (Apple Silicon and Intel), but it has only been tested on Apple Silicon with one current macOS. Intel Macs are untested.</li>
+          <li>Windows (beta): 64-bit Windows 10 or 11, DaVinci Resolve Studio 21 or later, Python 3.11 or later, and ffmpeg with the <code>libx264</code> encoder. Details in the <a href="#windows">Windows (beta)</a> section.</li>
+          <li>Python 3.11 or later.</li>
+          <li><code>ffmpeg</code> with the <code>libx264</code> encoder, for example via Homebrew: <code>brew install ffmpeg</code>.</li>
+          <li>Optional: REDline from RED&apos;s REDCINE-X PRO for fast R3D decode (you install it; Proxymity does not ship it).</li>
+          <li>The installer creates a Python virtual environment and installs packages from <code>requirements.txt</code> for you.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="windows">
+      <div class="wrap">
+        <h2>Windows (beta)</h2>
+        <p>The Windows x64 beta can be built from source using the Windows build guide in the project files.</p>
+        <p>Requirements:</p>
+        <ul class="req-list">
+          <li>64-bit Windows 10 or 11.</li>
+          <li>DaVinci Resolve <strong>Studio</strong> 21 or later.</li>
+          <li>Python 3.11 or later.</li>
+          <li><code>ffmpeg</code> with the <code>libx264</code> encoder.</li>
+        </ul>
+        <p>The beta has yet to be tested by the author on a physical PC.</p>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <h2>Install</h2>
+        <p>Build the macOS installer from a copy of the project source. You need Xcode Command Line Tools and Python 3.11 or later.</p>
+        <div class="code-block">
+          <pre class="code" tabindex="0">python3 installer/build_release.py --out dist
+version=$(cat VERSION)
+cd "dist/Proxymity-$version"
+bash install.sh</pre>
+        </div>
+        <p>When install finishes, open Resolve Studio and choose Workspace &gt; Scripts &gt; Proxymity.</p>
+      </div>
+    </section>
+
+    <section id="limits">
+      <div class="wrap">
+        <h2>Limits</h2>
+        <ul class="limits-list">
+          <li>Generation is verified. Playback of linked proxies is verified only for linked-recorder clips.</li>
+          <li>DaVinci Resolve Studio is required. The free version is not supported.</li>
+          <li>Camera-raw formats (Blackmagic RAW, ARRIRAW, Canon RAW, ProRes RAW) are not supported. Those clips are skipped, and the run says so.</li>
+          <li>Frame rates outside the supported list are skipped, including 48 fps and 120 fps. Variable-frame-rate phone footage and R3D at 25 and 30 fps are untested.</li>
+          <li>R3D decode needs REDline from REDCINE-X PRO, which you install yourself.</li>
+          <li>No encoder speedup is claimed.</li>
+          <li>The burn-in check reads the burned text at three sample frames, so it cannot prove every frame. A similar-looking digit can pass it.</li>
+          <li>Clips that were already proxied keep their old burn-in when they are joined into a reel.</li>
+          <li>Windows is a first beta for 64-bit Windows 10 or 11. It has not yet been tested on a physical PC by the author.</li>
+          <li>macOS 12 or later. The universal build runs on Apple Silicon and Intel. Testing so far covers Apple Silicon.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="wrap">
+        <h2>FAQ</h2>
+        <details>
+          <summary>What is Proxymity?</summary>
+          <p>Proxymity is a proxy builder for DaVinci Resolve Studio on macOS. You run it from Workspace &gt; Scripts &gt; Proxymity, select Media Pool clips, and generate H.264 editing proxies with controlled audio routing and burn-ins.</p>
+        </details>
+        <details>
+          <summary>What license applies?</summary>
+          <p>The project license is pending. See the third-party notices in the project source.</p>
+        </details>
+        <details>
+          <summary>Does it change my Resolve project?</summary>
+          <p>The proxy builder reads the clips you select and writes proxy files to the folder you choose. The one thing it can write to your project is auto-link, which is off by default. When you turn it on, Proxymity links each finished proxy to its clip. It leaves a clip alone if Resolve already has a proxy linked, and it undoes the link if the clip&apos;s audio mapping changes. The editorial command-line tools are separate and write to Resolve only when you run them for that: stringout builds a timeline with markers and saves the project, and the audio tool changes clip gain only with its apply option.</p>
+        </details>
+        <details>
+          <summary>Where do generated files go?</summary>
+          <p>You choose the output folder in the app for each run. The app itself lives under your Library Application Support folder after install, with logs and data beside it.</p>
+        </details>
+        <details>
+          <summary>How do I uninstall?</summary>
+          <p>From the built installer folder, run <code>bash uninstall.sh</code>. It moves the installed app files and the Resolve launcher script to the Trash. It does not delete anything with <code>rm</code>.</p>
+        </details>
+        <details>
+          <summary>Is Windows supported?</summary>
+          <p>A beta build is available from source for 64-bit Windows 10 or 11. See the Windows section for requirements.</p>
+        </details>
+        <details>
+          <summary>What does Data Burn-In do?</summary>
+          <p>Data Burn-In draws text into the picture of each proxy: the source file name, the source timecode, the frame number, the frame rate, the resolution, and custom text you type. You choose a style (classic strip, dailies, minimal or Resolve look) and which fields to show. After each encode, a check reads the burned text at three sample frames.</p>
+        </details>
+        <details>
+          <summary>How does RED (R3D) work?</summary>
+          <p>ffmpeg cannot read R3D directly. Proxymity can decode through REDline from REDCINE-X PRO if you installed it. REDline is never redistributed with Proxymity.</p>
+        </details>
+        <details>
+          <summary>Is anything sent to the cloud?</summary>
+          <p>No. Encoding runs locally with no per-frame model calls. Editorial tools read your Resolve project on the machine where you run them.</p>
+        </details>
+        <details>
+          <summary>What Resolve version do I need?</summary>
+          <p>DaVinci Resolve Studio 21 or higher on macOS. The free version of DaVinci Resolve is not supported because it has no external scripting.</p>
+        </details>
+        <details>
+          <summary>Does it run on Intel Macs?</summary>
+          <p>The app is built for both Apple Silicon and Intel (macOS 12 or later), but it has only been tested on Apple Silicon. Intel Macs are untested.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>Proxymity by Jayson Moo-Young · <a href="https://moo.llc">https://moo.llc</a></p>
+      <p>Also from the same maker: <a href="https://resolving-door.moo.llc">Resolving Door</a>, skills and guarded scripts for working in DaVinci Resolve Studio with an AI coding agent.</p>
+    </div>
+  </footer>
+  <script>
+    document.querySelectorAll("[data-copy-target]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var id = btn.getAttribute("data-copy-target");
+        var node = document.getElementById(id);
+        if (!node) return;
+        var text = node.textContent.trim();
+        function done() {
+          var prev = btn.textContent;
+          btn.textContent = "Copied";
+          setTimeout(function () { btn.textContent = prev; }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text, done);
+          });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    });
+    function fallbackCopy(text, done) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        done();
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,70 @@
+"""Start Proxymity from DaVinci Resolve: Workspace > Scripts > Proxymity."""
+import os
+import sys
+import subprocess
+
+PREFIX = "@PREFIX@"
+APP = "@APP@"
+PYTHON = "@PYTHON@"
+DATA = "@DATA@"
+MODULES = "@MODULES@"
+
+HOST = "@APP@/native/Proxymity"
+BACKEND = "@APP@/native/backend_prod.py"
+PAGE = "@APP@/native/Proxymity-page.html"
+LOG_PATH = "@DATA@/launcher.log"
+
+
+def write_log(text):
+    os.makedirs("@DATA@", exist_ok=True)
+    with open(LOG_PATH, "a", encoding="utf-8") as handle:
+        handle.write(text)
+        if not text.endswith("\n"):
+            handle.write("\n")
+
+
+def main():
+    if not os.path.isfile(HOST):
+        try:
+            write_log("Proxymity host is missing: " + HOST)
+        except OSError:
+            sys.stderr.write("Proxymity host is missing: %s\n" % HOST)
+        return 1
+    env = os.environ.copy()
+    previous = env.get("PYTHONPATH", "")
+    if previous:
+        env["PYTHONPATH"] = MODULES + os.pathsep + previous
+    else:
+        env["PYTHONPATH"] = MODULES
+    path = env.get("PATH", "")
+    prefix = "/opt/homebrew/bin:/usr/local/bin"
+    if path:
+        env["PATH"] = prefix + os.pathsep + path
+    else:
+        env["PATH"] = prefix
+    try:
+        os.makedirs(DATA, exist_ok=True)
+        log_handle = open(LOG_PATH, "a", encoding="utf-8")
+    except OSError as exc:
+        sys.stderr.write("Proxymity could not open its log: %s\n" % exc)
+        return 1
+    try:
+        subprocess.Popen(
+            [HOST, PYTHON, BACKEND, PAGE, DATA],
+            env=env,
+            cwd=PREFIX,
+            stdout=log_handle,
+            stderr=log_handle,
+            stdin=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+    except OSError as exc:
+        log_handle.write("Proxymity could not start: %s\n" % exc)
+        log_handle.close()
+        return 1
+    log_handle.close()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
