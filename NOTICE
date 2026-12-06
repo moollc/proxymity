@@ -39,3 +39,6 @@ tags (CRED-1 to CRED-6) and licence texts: CREDITS.md and THIRD_PARTY/.
      Contributors and Bradford Operations LLC): editorial lessons, see CREDITS.md.
    - framewright (MIT, Copyright (c) 2026 Nishanth S): reviewed only.
    Their licence texts are kept in THIRD_PARTY/ as a courtesy.
+Branding notice:
+Proxymity's source code is licensed under the GNU General Public License v3.0 (see LICENSE).
+The Proxymity name and logo belong to moollc and may not be used to brand or endorse modified or redistributed builds without permission.
