@@ -1,4 +1,4 @@
-# Proxymity Agent Skills
+# Proxymity skills
 
 This directory contains portable, tool-neutral skills for working with Proxymity, a native proxy and dailies utility for DaVinci Resolve Studio 21+.
 
@@ -14,6 +14,6 @@ Each skill is a self-contained folder (`SKILL.md` plus `references/`) with plain
 
 - **Shared user skills directory**: `~/.agents/skills/proxymity`
 - **Project-local skills directory**: `<project-root>/.skills/proxymity` or `<project-root>/skills/proxymity`
-- **Tool-specific user directories**: place or symlink `proxymity/` inside the `skills/` folder under your agent's home configuration directory (for example, `~/.codex/skills/proxymity` or `~/.claude/skills/proxymity`).
+- **Tool-specific user directories**: place or symlink `proxymity/` inside the `skills/` folder under your coding assistant's skills folder.
 
 When using a skill manually, read `proxymity/SKILL.md` first, then open only the files in `proxymity/references/` needed for the task.
