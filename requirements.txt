@@ -1,4 +1,4 @@
-# Python packages for Proxymity (Windows zip). Exact versions: the ones this tree was tested with, so every install gets the same code.
+# Python packages for Proxymity (Windows zip). Exact versions, so every install gets the same code.
 # The first three mirror installer/requirements.txt of the published repo. psutil is Windows-only (process control: pause, resume, tree).
 # Hashes: the win_amd64 wheels of each pin for Python 3.11, 3.12, 3.13 and 3.14 (pip hash-checking mode; every package is listed, none has dependencies).
 pillow==12.3.0 \

@@ -1,4 +1,4 @@
-Proxymity for Windows (preview build)
+Proxymity for Windows (beta)
 Proxy builder for DaVinci Resolve Studio
 
 @WINDOW_STATUS@
@@ -49,7 +49,7 @@ Requirements
 - Optional: REDline, from RED's REDCINE-X PRO, for R3D footage.
 
 Limits
-- Not tested on Windows yet. Hardware decoding is macOS only.
+- Windows is in beta and not supported yet. Hardware decoding is macOS only.
 - Paths over 260 characters (such as deep camera card folders) can fail until Windows long paths are on. An administrator can enable Win32 long paths in Group Policy or set HKLM\SYSTEM\CurrentControlSet\Control\FileSystem\LongPathsEnabled to 1.
 - Cancellation is a hard stop on Windows. No ARM64 Windows package is available.
 - Run-end messages are spoken with the default Windows voice (Settings > Time &

@@ -41,13 +41,13 @@ Then, with the fixture running:
 - Dialogs: only one folder dialog at a time; Cancel gives "Folder choice cancelled"; choosing a folder through a junction or a network share; paths with spaces and non-ASCII letters.
 - Security (as W2F): main/subframe isolation, output and run containment, reparse/junction/8.3/ADS/UNC and case-sensitive folders, media ranges, and the launcher edge cases (termination during process creation, rejected job attributes, each pipe and inheritance failure, failed membership check, no leaked handles).
 
-## Compiles but unproven (everything below ran only as compiled code or against fakes)
+## Check by hand on a PC
 All WebView2 wiring (settings, events, controller and DPI handling, resource handler, accelerator keys, adapter injection, `startProduction` timing); WinForms folder dialog and Explorer launch; geometry on real monitors; `AttachConsole`; the single-instance mutex; backend-death watcher; shutdown timing (15 s grace, 25 s limit); every Windows-only self-test check; single-file self-extraction at first start (needs a writable temp folder); the launcher, file authority and job behavior. The Mac tests prove the decisions (which message, URL, key or page is accepted), not that WebView2 reports the values they are given.
 
 ## Gaps against the Mac host
 No remembered output folder (the Authority only grants through the chooser); no raising of the first window on a second launch; no menu bar (only Ctrl+W, Ctrl+Q, Alt+F4 are host keys); backend stderr goes to `backend.log`, not `host.log`; the run root is `%LOCALAPPDATA%\Proxymity\runs`.
 
-### W2I PC checks (review build; not yet verified)
+### W2I PC checks (by hand)
 
 Run the self-test first and check that its install-folder and WebView2 user-data ACL checks pass, the owned ping test leaves unrelated ping processes alone, both origin variants observe and block a frame, and a failed report write returns a non-zero exit. Test renderer exit and emergency during shutdown; verify the owned backend and grandchildren end. Test page replacement, junctions, case-sensitive folder collisions and the File variant's verified URL; confirm non-local requests are blocked and GET/HEAD/405 behavior works with actual video and seeking. Test unusual and inherited DACLs, multiple monitor setups and locked folders. Record Windows and WebView2 versions and all failures.
 

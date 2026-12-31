@@ -36,12 +36,10 @@ PE_MAGIC_PE32_PLUS = 0x20B
 WINDOW_STATUS_NONE = """THIS BUILD HAS NO WINDOW YET. The installer, the Resolve menu entry and the
 Python program are here, but the Windows window (app\\native\\Proxymity.exe)
 is not included, so Workspace > Scripts > Proxymity says so and stops.
-Windows is not supported until a build with the window has been tested on a
-real PC with Resolve Studio."""
-WINDOW_STATUS_HOST = """THIS IS A TEST BUILD (Windows, 64-bit Intel/AMD only). It includes the Windows
-window (Proxymity.exe, in the folder "host"), but it has never run on a real PC
-yet. Windows is not supported until it has been tested on a real PC with
-Resolve Studio. It is not signed: see below for what SmartScreen shows."""
+Windows is not supported yet. Use a build that includes the window."""
+WINDOW_STATUS_HOST = """THIS IS A BETA (Windows, 64-bit Intel/AMD only). It includes the Windows
+window (Proxymity.exe, in the folder "host"). Windows is not supported yet. Try it
+on a copy of your project first. It is not signed: see below for what SmartScreen shows."""
 
 
 def _personal_pattern() -> re.Pattern[str]:

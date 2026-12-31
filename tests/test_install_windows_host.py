@@ -256,7 +256,7 @@ class HostBuild(unittest.TestCase):
         self.assertIn('Host folder in the package: 6 files', self.proc.stdout)
         readme = zipfile.ZipFile(self.zip).read('Proxymity-9.9.9/README.txt')
         self.assertNotIn(b'NO WINDOW YET', readme)
-        self.assertIn(b'TEST BUILD', readme)
+        self.assertIn(b'THIS IS A BETA', readme)
         self.assertEqual(readme.count(b'\n'), readme.count(b'\r\n'))
 
     def test_same_tree_same_zip(self):

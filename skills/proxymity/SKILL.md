@@ -20,7 +20,7 @@ Proxymity is a standalone native utility launched from DaVinci Resolve Studio 21
 - **macOS**:
   - Build the installer from source as described in the project README. Open `Install Proxymity` or run `bash install.sh` in the built folder.
   - Installs into `~/Library/Application Support/Proxymity` (`app/`, `venv/`, `data/`, `runs/`, and `Burn-in Presets/`) and registers `Proxymity.py` in `~/Library/Application Support/Blackmagic Design/DaVinci Resolve/Fusion/Scripts/Utility/`.
-- **Windows (preview build)**:
+- **Windows (beta)**:
   - Build the x64 package using the Windows build guide. Unzip the package and run `Install Proxymity.bat` (pass `--check` to dry-run). Unsigned binaries can trigger SmartScreen.
   - Installs into `%LOCALAPPDATA%\Proxymity` and registers `Proxymity.py` in `%APPDATA%\Blackmagic Design\DaVinci Resolve\Support\Fusion\Scripts\Utility\`.
   - Self-test: `"%LOCALAPPDATA%\Proxymity\app\native\Proxymity.exe" --selftest` and `python -m proxymity.windows_selftest`.

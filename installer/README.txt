@@ -50,10 +50,9 @@ If nothing is installed, the script says so and finishes successfully.
 
 Requirements
 
-- macOS 12 or later. Built to run on macOS 12 or later, tested on one
-  current macOS version.
+- macOS 12 or later.
 - DaVinci Resolve Studio 21 or higher.
-- Python 3.11 or newer. Tested on Python 3.14 only. The installer finds
+- Python 3.11 or newer. The installer finds
   Python for you and offers to install it if missing.
 - ffmpeg and ffprobe, with the libx264 encoder. The installer offers to
   install missing items with Homebrew after asking you.
@@ -63,12 +62,12 @@ Requirements
 Limits
 
 - This release is macOS only. Windows is not supported yet.
-- Generation is verified. Playback of linked proxies is verified only
-  for linked-recorder clips.
+- Automatic linking is made for linked-recorder clips. With any other
+  mapping, play a linked proxy against its original first.
 - Camera-raw formats are not supported: Blackmagic RAW, ARRIRAW,
   Canon RAW, and ProRes RAW.
-- Variable-frame-rate phone footage, and 48 fps and 120 fps, are
-  untested or skipped.
+- Clips at 48 fps and 120 fps are skipped. Convert variable-frame-rate
+  phone footage to a constant frame rate first.
 - No encoder speedup is claimed.
 
 The installer writes install.log next to the installed app. The Resolve

@@ -41,7 +41,7 @@ Before every commit or upload, run `tools/lint.sh --package <zip>` on each built
 4. Create the release and upload the asset (this is the first step that publishes anything):
    ```
    gh release create "v$VERSION" "dist-windows/Proxymity-$VERSION-Windows-x64.zip" --repo moollc/proxymity-releases \
-       --title "Proxymity $VERSION for Windows (test build)" --notes "Unsigned. 64-bit Windows 10/11, DaVinci Resolve Studio 21+. SHA-256 is in get.ps1."
+       --title "Proxymity $VERSION for Windows (beta)" --notes "Unsigned. 64-bit Windows 10/11, DaVinci Resolve Studio 21+. SHA-256 is in get.ps1."
    ```
 5. Prove the asset is the file you built: `curl -L -o /tmp/p.zip "https://github.com/moollc/proxymity-releases/releases/download/v$VERSION/Proxymity-$VERSION-Windows-x64.zip" && shasum -a 256 /tmp/p.zip` must equal the `$ExpectedSha256` in `$SITE_DIR/get.ps1`.
 6. Commit `docs/get.ps1` (and the site text) with the repo's identity, run `~/code/git-hygiene/precheck.sh`, then push. `get.ps1` goes live with the push; do not push it before step 5 passes, or it points at a file that is missing or different.

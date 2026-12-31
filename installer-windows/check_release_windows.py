@@ -34,7 +34,7 @@ MUST_HAVE = {
     "install.py": ("SmartScreen", "libx264", "WebView2", "Python 3.11", "old-", "not code-signed"),
     "uninstall.py": ("Nothing was deleted", "-removed-"),
     "launcher.py.in": ("The Windows window is not included in this build", "@PREFIX@", "@APP@", "@PYTHON@", "@DATA@", "@MODULES@", "@FFDIR@"),
-    "README.txt": ("not signed", "SmartScreen", "winget install", "Windows is not supported until", "get.ps1"),
+    "README.txt": ("not signed", "SmartScreen", "winget install", "Windows is not supported yet", "get.ps1"),
     "requirements.txt": ("psutil", "pillow", "numpy"),
 }
 JUNK = re.compile(r"(^|/)\.DS_Store$|__MACOSX|\.before-|(^|/)(runs|tests|tools|winhost|__pycache__)/|\.pyc$|\.pdb$|app/native/Proxymity(\.exe)?$")

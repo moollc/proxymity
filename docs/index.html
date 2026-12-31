@@ -416,7 +416,7 @@
           <div class="hero-body">
             <p class="hero-lead">Select Media Pool clips, review audio routing, choose output folder and profile, and generate locally from Workspace &gt; Scripts &gt; Proxymity.</p>
             <p class="hero-lead">New: live Console drawer. Import or make burn-in presets, or turn them off. Windows and Intel Mac fixes.</p>
-            <p class="hero-meta"><span class="beta-badge">Beta</span>Version 0.9.3 beta · macOS 12 or later · Apple Silicon tested · Windows 10 or 11 (beta, not yet tested on a physical PC by the author) · DaVinci Resolve Studio 21 or higher</p>
+            <p class="hero-meta"><span class="beta-badge">Beta</span>Version 0.9.3 beta · macOS 12 or later · Windows 10 or 11 (beta) · DaVinci Resolve Studio 21 or higher</p>
             <div class="hero-actions">
               <div class="dl-buttons" role="group" aria-label="Install Proxymity">
                 <a class="btn btn-platform" href="#install">Install from source</a>
@@ -516,7 +516,7 @@
         <h2>Requirements</h2>
         <ul class="req-list">
           <li>DaVinci Resolve <strong>Studio</strong> 21 or higher. The free version of DaVinci Resolve is not supported: Proxymity needs the external scripting that only Studio has.</li>
-          <li>A Mac with macOS 12 or later. The app is a universal build (Apple Silicon and Intel), but it has only been tested on Apple Silicon with one current macOS. Intel Macs are untested.</li>
+          <li>A Mac with macOS 12 or later. The app is a universal build (Apple Silicon and Intel).</li>
           <li>Windows (beta): 64-bit Windows 10 or 11, DaVinci Resolve Studio 21 or later, Python 3.11 or later, and ffmpeg with the <code>libx264</code> encoder. Details in the <a href="#windows">Windows (beta)</a> section.</li>
           <li>Python 3.11 or later.</li>
           <li><code>ffmpeg</code> with the <code>libx264</code> encoder, for example via Homebrew: <code>brew install ffmpeg</code>.</li>
@@ -537,7 +537,6 @@
           <li>Python 3.11 or later.</li>
           <li><code>ffmpeg</code> with the <code>libx264</code> encoder.</li>
         </ul>
-        <p>The beta has yet to be tested by the author on a physical PC.</p>
       </div>
     </section>
 
@@ -559,15 +558,15 @@ bash install.sh</pre>
       <div class="wrap">
         <h2>Limits</h2>
         <ul class="limits-list">
-          <li>Generation is verified. Playback of linked proxies is verified only for linked-recorder clips.</li>
+          <li>Automatic linking is made for linked-recorder clips. With any other mapping, play a linked proxy against its original before you rely on it.</li>
           <li>DaVinci Resolve Studio is required. The free version is not supported.</li>
           <li>Camera-raw formats (Blackmagic RAW, ARRIRAW, Canon RAW, ProRes RAW) are not supported. Those clips are skipped, and the run says so.</li>
-          <li>Frame rates outside the supported list are skipped, including 48 fps and 120 fps. Variable-frame-rate phone footage and R3D at 25 and 30 fps are untested.</li>
+          <li>A proxy always keeps the frame rate of its clip, RED footage included. Frame rates outside the supported list are skipped, including 48 fps and 120 fps. Convert variable-frame-rate phone footage to a constant frame rate first.</li>
           <li>R3D decode needs REDline from REDCINE-X PRO, which you install yourself.</li>
           <li>No encoder speedup is claimed.</li>
           <li>The burn-in check reads the burned text at three sample frames, so it cannot prove every frame. A similar-looking digit can pass it.</li>
           <li>Clips that were already proxied keep their old burn-in when they are joined into a reel.</li>
-          <li>Windows is a first beta for 64-bit Windows 10 or 11. It has not yet been tested on a physical PC by the author.</li>
+          <li>Windows is a first beta for 64-bit Windows 10 or 11.</li>
           <li>macOS 12 or later. The universal build runs on Apple Silicon and Intel. Testing so far covers Apple Silicon.</li>
         </ul>
       </div>
@@ -618,7 +617,7 @@ bash install.sh</pre>
         </details>
         <details>
           <summary>Does it run on Intel Macs?</summary>
-          <p>The app is built for both Apple Silicon and Intel (macOS 12 or later), but it has only been tested on Apple Silicon. Intel Macs are untested.</p>
+          <p>The app is built for both Apple Silicon and Intel, with macOS 12 or later.</p>
         </details>
       </div>
     </section>

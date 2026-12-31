@@ -66,7 +66,7 @@ User-created layouts (`origin: "created"`) and edited layouts use a normalized J
 
 ## Resolve Bitmask Field Codes
 
-Verified against Resolve 21.2 single-field exports (`TYPE_TABLE` in `proxymity/burnin_resolve_parser.py`):
+Read from Resolve 21.2 single-field exports (`TYPE_TABLE` in `proxymity/burnin_resolve_parser.py`):
 
 | Bitmask Code | Resolve Field | Proxymity Field | Notes |
 |---|---|---|---|
