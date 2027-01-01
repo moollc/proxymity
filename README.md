@@ -74,5 +74,8 @@ Join the ticked clips into one dailies file for review (picture copied, burn-ins
 
 Locations (all optional): `RESOLVE_TOOL_CACHE` for the transcript cache (default `~/.proxymity/cache`), `PROXYMITY_ROOT` to point the utility at this folder.
 
+## Support Proxymity
+Proxymity is free. If it saves you time, [a gift on Ko-fi](https://ko-fi.com/moollc) helps keep it working as Resolve changes.
+
 ## Credits and licences
 See [LICENSE](LICENSE) for the project license status and [NOTICE](NOTICE), [CREDITS.md](CREDITS.md) and [LICENSES.txt](LICENSES.txt) for third-party notices.
